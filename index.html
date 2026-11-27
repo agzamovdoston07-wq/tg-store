@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TG Store - Stars, Premium & Gifts</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #18222d);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #131c24);
+            --text-color: var(--tg-theme-text-color, #ffffff);
+            --hint-color: var(--tg-theme-hint-color, #708499);
+            --button-color: var(--tg-theme-button-color, #3390ec);
+            --button-text: var(--tg-theme-button-text-color, #ffffff);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--hint-color);
+        }
+
+        /* Username Input */
+        .input-group {
+            background-color: var(--secondary-bg);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group span {
+            color: var(--button-color);
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .input-group input {
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-size: 15px;
+            width: 100%;
+            outline: none;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--hint-color);
+        }
+
+        .tab.active {
+            background-color: var(--button-color);
+            color: var(--button-text);
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .card {
+            background-color: var(--secondary-bg);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .card.selected {
+            border-color: var(--button-color);
+            background-color: rgba(51, 144, 236, 0.1);
+        }
+
+        .card .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .card .title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card .price {
+            font-size: 13px;
+            color: var(--button-color);
+            font-weight: 700;
+        }
+
+        /* Premium List Cards */
+        .list-card {
+            background-color: var(--secondary-bg);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .list-card.selected {
+            border-color: var(--button-color);
+            background-color: rgba(51, 144, 236, 0.1);
+        }
+
+        .list-info h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .list-info p {
+            font-size: 12px;
+            color: var(--hint-color);
+        }
+
+        .list-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--button-color);
+        }
+
+        /* Fallback button for browser testing */
+        .fallback-btn {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background-color: var(--button-color);
+            color: var(--button-text);
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>TG Digital Store</h1>
+        <p>Stars, Premium va Sovg'alarni tez va oson oling</p>
+    </div>
+
+    <div class="input-group">
+        <span>@</span>
+        <input type="text" id="usernameInput" placeholder="Qabul qiluvchi username (masalan: user123)">
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('stars')">⭐ Stars</div>
+        <div class="tab" onclick="switchTab('premium')">💎 Premium</div>
+        <div class="tab" onclick="switchTab('gifts')">🎁 Gifts</div>
+    </div>
+
+    <!-- STARS SECTION -->
+    <div id="stars" class="section active">
+        <div class="grid">
+            <div class="card" onclick="selectItem(this, 'Stars', '50 Stars', '12 000 so\'m')">
+                <div class="icon">⭐</div>
+                <div class="title">50 Stars</div>
+                <div class="price">12 000 so'm</div>
+            </div>
+            <div class="card" onclick="selectItem(this, 'Stars', '100 Stars', '23 000 so\'m')">
+                <div class="icon">🌟</div>
+                <div class="title">100 Stars</div>
+                <div class="price">23 000 so'm</div>
+            </div>
+            <div class="card" onclick="selectItem(this, 'Stars', '250 Stars', '55 000 so\'m')">
+                <div class="icon">✨</div>
+                <div class="title">250 Stars</div>
+                <div class="price">55 000 so'm</div>
+            </div>
+            <div class="card" onclick="selectItem(this, 'Stars', '500 Stars', '108 000 so\'m')">
+                <div class="icon">💫</div>
+                <div class="title">500 Stars</div>
+                <div class="price">108 000 so'm</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PREMIUM SECTION -->
+    <div id="premium" class="section">
+        <div class="list-card" onclick="selectItem(this, 'Premium', '1 Oylik Premium', '45 000 so\'m')">
+            <div class="list-info">
+                <h3>💎 1 Oylik Obuna</h3>
+                <p>Tezkor yuklash, maxsus stikerlar, ovozli xabarlarni matnga o'girish</p>
+            </div>
+            <div class="list-price">45 000 so'm</div>
+        </div>
+        <div class="list-card" onclick="selectItem(this, 'Premium', '3 Oylik Premium', '125 000 so\'m')">
+            <div class="list-info">
+                <h3>💎 3 Oylik Obuna</h3>
+                <p>Tejamkor tarif • Barcha funksiyalar ochiq</p>
+            </div>
+            <div class="list-price">125 000 so'm</div>
+        </div>
+        <div class="list-card" onclick="selectItem(this, 'Premium', '1 Yillik Premium', '390 000 so\'m')">
+            <div class="list-info">
+                <h3>👑 1 Yillik Obuna</h3>
+                <p>Eng foydali taklif • 40% gacha tejash</p>
+            </div>
+            <div class="list-price">390 000 so'm</div>
+        </div>
+    </div>
+
+    <!-- GIFTS SECTION -->
+    <div id="gifts" class="section">
+        <div class="grid">
+            <div class="card" onclick="selectItem(this, 'Gift', 'Yurakcha (15 Stars)', '4 500 so\'m')">
+                <div class="icon">💝</div>
+                <div class="title">Yurakcha</div>
+                <div class="price">4 500 so'm</div>
+            </div>
+            <div class="card" onclick="selectItem(this, 'Gift', 'Ayiqcha (15 Stars)', '4 500 so\'m')">
+                <div class="icon">🧸</div>
+                <div class="title">Ayiqcha</div>
+                <div class="price">4 500 so'm</div>
+            </div>
+            <div class="card" onclick="selectItem(this, 'Gift', 'Atirgul (25 Stars)', '7 000 so\'m')">
+                <div class="icon">🌹</div>
+                <div class="title">Atirgul</div>
+                <div class="price">7 000 so'm</div>
+            </div>
+            <div class="card" onclick="selectItem(this, 'Gift', 'Tort (50 Stars)', '13 000 so\'m')">
+                <div class="icon">🎂</div>
+                <div class="title">Bayram Torti</div>
+                <div class="price">13 000 so'm</div>
+            </div>
+        </div>
+    </div>
+
+    <button id="fallbackBtn" class="fallback-btn" onclick="sendOrder()">Buyurtma berish</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Ilovani to'liq ekranga ochish
+
+        // Agar foydalanuvchi username'i bo'lsa avtomatik kiritish
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
